@@ -1,4 +1,4 @@
-# ⚡ SL Code Arena
+# SolveX
 
 A LeetCode-style Python coding platform built for Sri Lankan A/L Computer Science students.
 AI-generated problems with local context, time limits, scoring, and a live leaderboard.
@@ -12,7 +12,7 @@ AI-generated problems with local context, time limits, scoring, and a live leade
 - ⏱ **Countdown timer** — score bonus for faster solves
 - ✅ **Auto-graded** — code runs against hidden test cases in a secure subprocess
 - 🏆 **Leaderboard** — persistent session leaderboard with rank badges
-- 🐍 **Python 3 only** — ideal for A/L CS students
+- 🐍 **Python 3 only** — ideal for A/L ICT students
 
 ---
 
@@ -42,18 +42,11 @@ export GEMINI_API_KEY="your_key_here"
 $env:GEMINI_API_KEY="your_key_here"
 ```
 
-Or edit `backend/main.py` line 16 and replace `"YOUR_GEMINI_API_KEY_HERE"` directly.
-
 ### 4. Start the Backend
 
 ```bash
 cd backend
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
-
-You should see:
-```
-INFO:     Uvicorn running on http://0.0.0.0:8000
+fastapi run main.py
 ```
 
 ### 5. Open the Frontend
@@ -101,7 +94,7 @@ sl-code-arena/
 
 | Layer     | Tech                        |
 |-----------|-----------------------------|
-| Backend   | FastAPI + Uvicorn           |
-| AI        | Google Gemini 1.5 Flash     |
+| Backend   | FastAPI           |
+| AI        | Google Gemini 3.5 Flash     |
 | Frontend  | Vanilla HTML/CSS/JS         |
 | Execution | Python subprocess sandbox   |
