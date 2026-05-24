@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>solveX – Python Coding Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset & Base ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* ictfromabc-inspired palette */
+  --primary:        #2563eb;
+  --primary-hover:  #1d4ed8;
+  --primary-light:  #eff6ff;
+  --primary-mid:    #bfdbfe;
+  --accent:         #6366f1;
+  --accent-light:   #eef2ff;
+
+  --bg:             #f1f5f9;
+  --surface:        #ffffff;
+  --surface2:       #f8fafc;
+  --border:         #e2e8f0;
+  --border2:        #cbd5e1;
+
+  --text:           #0f172a;
+  --text2:          #475569;
+  --text3:          #94a3b8;
+
+  --easy:           #16a34a;
+  --easy-bg:        #f0fdf4;
+  --easy-border:    #bbf7d0;
+  --medium:         #d97706;
+  --medium-bg:      #fffbeb;
+  --medium-border:  #fde68a;
+  --hard:           #dc2626;
+  --hard-bg:        #fef2f2;
+  --hard-border:    #fecaca;
+
+  --green:          #16a34a;
+  --red:            #dc2626;
+  --yellow:         #d97706;
+
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.08);
+  --shadow:    0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.08);
+  --shadow-md: 0 2px 8px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.10);
+
+  --radius:    8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --font: 'Figtree', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+/* ─── Topbar ───────────────────────────────────────────── */
+.topbar {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  gap: 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 30px; height: 30px;
+  background: var(--primary);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  font-family: var(--font);
+  letter-spacing: -1px;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.03em;
+}
+
+.brand-name span { color: var(--primary); }
+
+.divider-v {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.nav-links { display: flex; gap: 2px; }
+
+.nav-link {
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font);
+  transition: all .15s;
+}
+
+.nav-link:hover { background: var(--primary-light); color: var(--primary); }
+
+.nav-link.active {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.username-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 10px 5px 10px;
+}
+
+.username-wrap label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+  white-space: nowrap;
+}
+
+.username-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  width: 130px;
+}
+
+/* ─── Layout ───────────────────────────────────────────── */
+main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  height: calc(100vh - 56px);
+}
+
+.page { display: none; width: 100%; height: 100%; overflow-y: auto; }
+.page.active { display: flex; }
+
+/* ─── Home ─────────────────────────────────────────────── */
+#home {
+  flex-direction: column;
+  padding: 2rem 2.5rem;
+  gap: 1.75rem;
+  overflow-y: auto;
+}
+
+/* Stat row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.stat-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.stat-icon.blue { background: var(--primary-light); }
+.stat-icon.green { background: #f0fdf4; }
+.stat-icon.amber { background: #fffbeb; }
+.stat-icon.purple { background: #f5f3ff; }
+
+.stat-info { min-width: 0; }
+.stat-label { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.stat-value { font-size: 1.6rem; font-weight: 800; color: var(--text); letter-spacing: -0.03em; line-height: 1.2; }
+.stat-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* Section title */
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  margin-bottom: -0.5rem;
+}
+
+/* Problem cards */
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.prob-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.prob-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+  border-color: var(--border2);
+}
+
+.prob-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.diff-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.diff-pill.easy   { background: var(--easy-bg);   color: var(--easy);   border: 1px solid var(--easy-border); }
+.diff-pill.medium { background: var(--medium-bg);  color: var(--medium); border: 1px solid var(--medium-border); }
+.diff-pill.hard   { background: var(--hard-bg);    color: var(--hard);   border: 1px solid var(--hard-border); }
+
+.prob-pts {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-light);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+.prob-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.prob-card p {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+  flex: 1;
+}
+
+.prob-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.prob-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text3);
+  font-weight: 500;
+}
+
+.btn-solve {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 8px 18px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.btn-solve:hover { background: var(--primary-hover); }
+
+.btn-solve.easy   { background: var(--easy); }
+.btn-solve.easy:hover { background: #15803d; }
+.btn-solve.medium { background: var(--medium); }
+.btn-solve.medium:hover { background: #b45309; }
+.btn-solve.hard   { background: var(--hard); }
+.btn-solve.hard:hover { background: #b91c1c; }
+
+/* ─── Arena ─────────────────────────────────────────────── */
+#arena {
+  flex-direction: row;
+  overflow: hidden;
+}
+
+.prob-panel {
+  width: 44%;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.prob-panel-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.prob-panel-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.timer-chip {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary-light);
+  border: 1px solid var(--primary-mid);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.timer-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.timer-chip.warning { background: #fffbeb; border-color: #fde68a; color: var(--yellow); }
+.timer-chip.warning .timer-dot { background: var(--yellow); }
+.timer-chip.danger  { background: var(--hard-bg); border-color: var(--hard-border); color: var(--red); }
+.timer-chip.danger  .timer-dot { background: var(--red); }
+
+.prob-panel-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.prob-panel-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.prob-panel-body h4 {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+  margin: 1.25rem 0 0.5rem;
+}
+
+.prob-panel-body h4:first-child { margin-top: 0; }
+
+.prob-panel-body p {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+.example-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.example-box .ex-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); margin-bottom: 3px; font-family: var(--font); }
+.example-box .ex-val { color: var(--primary); }
+.example-box .ex-explain { font-family: var(--font); font-size: 12px; color: var(--text3); margin-top: 6px; }
+
+.constraint-list { list-style: none; }
+.constraint-list li { font-family: var(--mono); font-size: 12.5px; color: var(--text2); padding: 3px 0; }
+.constraint-list li::before { content: "→ "; color: var(--primary); font-weight: 700; }
+
+.score-chip {
+  background: var(--primary-light);
+  border: 1px solid var(--primary-mid);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+}
+
+.score-chip .sc-label { font-size: 13px; font-weight: 600; color: var(--text2); }
+.score-chip .sc-val { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+.score-chip .sc-sub { font-size: 11px; color: var(--text3); font-family: var(--font); }
+
+.hint-toggle {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 9px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+}
+
+.hint-toggle:hover { border-color: var(--border2); background: var(--surface); }
+
+.hint-box {
+  display: none;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: #92400e;
+  line-height: 1.5;
+}
+
+/* ─── Code Panel ─────────────────────────────────────────── */
+.code-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #1e1e2e;
+  overflow: hidden;
+}
+
+.code-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #181825;
+  border-bottom: 1px solid #313244;
+  flex-shrink: 0;
+}
+
+.lang-tag {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: #313244;
+  color: #f9e2af;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-weight: 600;
+}
+
+.btn-run {
+  padding: 6px 16px;
+  border-radius: var(--radius);
+  border: 1px solid #45475a;
+  background: #313244;
+  color: #cdd6f4;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.btn-run:hover { background: #45475a; }
+
+.btn-submit {
+  padding: 6px 18px;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s;
+  margin-left: auto;
+}
+
+.btn-submit:hover { background: var(--primary-hover); }
+.btn-submit:disabled { background: #45475a; color: #6c7086; cursor: not-allowed; }
+
+#code-editor {
+  flex: 1;
+  background: #1e1e2e;
+  border: none;
+  outline: none;
+  color: #cdd6f4;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+  padding: 1rem 1.25rem;
+  resize: none;
+  tab-size: 4;
+}
+
+/* ─── IO Panel ───────────────────────────────────────────── */
+.io-panel {
+  background: #181825;
+  border-top: 1px solid #313244;
+  flex-shrink: 0;
+  max-height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.io-tabbar { display: flex; border-bottom: 1px solid #313244; }
+
+.io-tab {
+  padding: 7px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #6c7086;
+  border-bottom: 2px solid transparent;
+  transition: all .15s;
+}
+
+.io-tab.active { color: #cdd6f4; border-bottom-color: var(--primary); }
+
+.io-content { flex: 1; overflow-y: auto; padding: 10px 12px; }
+
+#custom-stdin {
+  width: 100%;
+  background: #1e1e2e;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  color: #cdd6f4;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  padding: 8px 10px;
+  outline: none;
+  resize: none;
+  height: 75px;
+}
+
+#custom-stdin:focus { border-color: #45475a; }
+
+#output-area {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: #a6adc8;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+
+.out-ok  { color: #a6e3a1; }
+.out-err { color: #f38ba8; }
+.out-inf { color: #89b4fa; }
+
+.tc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #313244;
+  font-size: 12.5px;
+}
+
+.tc-row:last-child { border-bottom: none; }
+.tc-label { flex: 1; color: #a6adc8; font-family: var(--font); }
+.tc-expected { font-family: var(--mono); font-size: 11.5px; color: #6c7086; }
+
+/* ─── Leaderboard ────────────────────────────────────────── */
+#leaderboard {
+  flex-direction: column;
+  padding: 2rem 2.5rem;
+  gap: 1.5rem;
+  overflow-y: auto;
+  max-width: 960px;
+}
+
+.lb-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lb-header h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.lb-header p { font-size: 14px; color: var(--text2); }
+
+.btn-refresh {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 14px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+
+.btn-refresh:hover { border-color: var(--border2); color: var(--text); }
+
+.lb-table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lb-table thead tr {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+
+.lb-table th {
+  padding: 11px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--text3);
+  text-align: left;
+}
+
+.lb-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.lb-table tr:last-child td { border-bottom: none; }
+.lb-table tbody tr:hover td { background: var(--primary-light); }
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: var(--mono);
+}
+
+.rank-1 { background: #fef9c3; color: #a16207; }
+.rank-2 { background: #f1f5f9; color: #64748b; }
+.rank-3 { background: #fff7ed; color: #c2410c; }
+.rank-other { background: var(--surface2); color: var(--text3); font-size: 12px; }
+
+.lb-username { font-weight: 700; color: var(--text); }
+.lb-score { font-family: var(--mono); font-weight: 700; color: var(--primary); }
+.lb-solved { color: var(--text2); }
+
+tr.lb-me td { background: var(--primary-light) !important; }
+tr.lb-me .lb-username::after { content: " (you)"; font-size: 11px; color: var(--primary); font-weight: 600; }
+
+.lb-empty {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text3);
+  font-size: 14px;
+}
+
+/* ─── Empty arena state ──────────────────────────────────── */
+.arena-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 1rem;
+  padding: 3rem;
+  text-align: center;
+  background: var(--surface);
+}
+
+.arena-empty .ae-icon { font-size: 3rem; }
+.arena-empty h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.arena-empty p { font-size: 14px; color: var(--text2); max-width: 280px; line-height: 1.6; }
+
+/* ─── Loading / Modal ────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(2px);
+}
+
+.overlay.show { display: flex; }
+
+.loading-card {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  min-width: 280px;
+}
+
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin .55s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-card p { color: var(--text2); font-size: 14px; font-weight: 600; }
+
+.result-modal {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 2rem 2rem 1.75rem;
+  box-shadow: var(--shadow-md);
+  max-width: 420px;
+  width: 90%;
+  text-align: center;
+}
+
+.rm-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+.rm-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.rm-score { font-family: var(--mono); font-size: 2.2rem; font-weight: 700; color: var(--primary); margin: 0.4rem 0 0.5rem; }
+.rm-desc { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 1.5rem; }
+
+.rm-btns { display: flex; gap: 10px; justify-content: center; }
+
+.btn-outline {
+  padding: 9px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.btn-outline:hover { border-color: var(--border2); color: var(--text); }
+
+.btn-primary {
+  padding: 9px 22px;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.btn-primary:hover { background: var(--primary-hover); }
+
+/* ─── Responsive ─────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .stats-row      { grid-template-columns: repeat(2, 1fr); }
+  .problem-grid   { grid-template-columns: 1fr 1fr; }
+  #arena          { flex-direction: column; }
+  .prob-panel     { width: 100%; max-height: 50vh; }
+}
+
+@media (max-width: 600px) {
+  .problem-grid   { grid-template-columns: 1fr; }
+  .stats-row      { grid-template-columns: 1fr 1fr; }
+  #home           { padding: 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">sX</div>
+    <span class="brand-name">solve<span>X</span></span>
+  </div>
+  <div class="divider-v"></div>
+  <nav class="nav-links">
+    <button class="nav-link active" onclick="showPage('home')">Problems</button>
+    <button class="nav-link" onclick="showPage('arena')">Solve</button>
+    <button class="nav-link" onclick="showPage('leaderboard'); loadLeaderboard()">Leaderboard</button>
+  </nav>
+  <div class="topbar-right">
+    <div class="username-wrap">
+      <label>Student:</label>
+      <input class="username-input" id="username-input" type="text" value="Student" placeholder="Your name…" />
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ─── Home ─────────────────────────────────── -->
+  <div id="home" class="page active">
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue">🧩</div>
+        <div class="stat-info">
+          <div class="stat-label">Problems</div>
+          <div class="stat-value">∞</div>
+          <div class="stat-sub">AI-generated daily</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">🏆</div>
+        <div class="stat-info">
+          <div class="stat-label">Max Score</div>
+          <div class="stat-value">75</div>
+          <div class="stat-sub">pts per problem</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">⏱</div>
+        <div class="stat-info">
+          <div class="stat-label">Time Limits</div>
+          <div class="stat-value">5–15</div>
+          <div class="stat-sub">minutes per problem</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🇱🇰</div>
+        <div class="stat-info">
+          <div class="stat-label">For</div>
+          <div class="stat-value">A/L</div>
+          <div class="stat-sub">ICT students · Python</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Problem selector -->
+    <div class="section-title">Choose a Challenge</div>
+
+    <div class="problem-grid">
+
+      <!-- Easy -->
+      <div class="prob-card">
+        <div class="prob-card-top">
+          <span class="diff-pill easy">Easy</span>
+          <span class="prob-pts">+10–15 pts</span>
+        </div>
+        <h3>Beginner Python Challenges</h3>
+        <p>Loops, strings, lists and basic logic. Problems use everyday Sri Lankan scenarios — ideal for students just starting Python.</p>
+        <div class="prob-card-footer">
+          <div class="prob-meta-item">⏱ 5 min</div>
+          <div class="prob-meta-item">🐍 Python 3</div>
+          <button class="btn-solve easy" onclick="generateAndSolve('easy')">Start →</button>
+        </div>
+      </div>
+
+      <!-- Medium -->
+      <div class="prob-card">
+        <div class="prob-card-top">
+          <span class="diff-pill medium">Medium</span>
+          <span class="prob-pts">+25–37 pts</span>
+        </div>
+        <h3>Intermediate Algorithms</h3>
+        <p>Sorting, searching and exam-style questions matching the A/L ICT syllabus. Good practice for paper-style coding questions.</p>
+        <div class="prob-card-footer">
+          <div class="prob-meta-item">⏱ 10 min</div>
+          <div class="prob-meta-item">🐍 Python 3</div>
+          <button class="btn-solve medium" onclick="generateAndSolve('medium')">Start →</button>
+        </div>
+      </div>
+
+      <!-- Hard -->
+      <div class="prob-card">
+        <div class="prob-card-top">
+          <span class="diff-pill hard">Hard</span>
+          <span class="prob-pts">+50–75 pts</span>
+        </div>
+        <h3>Advanced Problem Solving</h3>
+        <p>Complex algorithms requiring optimised Python solutions. Designed for top performers who want to stretch beyond the syllabus.</p>
+        <div class="prob-card-footer">
+          <div class="prob-meta-item">⏱ 15 min</div>
+          <div class="prob-meta-item">🐍 Python 3</div>
+          <button class="btn-solve hard" onclick="generateAndSolve('hard')">Start →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── Arena ─────────────────────────────────── -->
+  <div id="arena" class="page">
+
+    <!-- Problem panel -->
+    <div class="prob-panel" id="prob-panel">
+      <div class="arena-empty" id="arena-empty">
+        <div class="ae-icon">🏟️</div>
+        <h3>No Problem Loaded</h3>
+        <p>Pick a difficulty from the Problems tab to generate a challenge.</p>
+        <button class="btn-primary" onclick="showPage('home')">Browse Problems</button>
+      </div>
+
+      <div id="prob-content" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="prob-panel-header">
+          <div class="prob-panel-meta">
+            <span class="diff-pill" id="prob-diff-pill">Easy</span>
+            <div class="timer-chip" id="timer-chip">
+              <div class="timer-dot"></div>
+              <span id="timer-display">05:00</span>
+            </div>
+          </div>
+          <div class="prob-panel-title" id="prob-title">Problem Title</div>
+        </div>
+        <div class="prob-panel-body" id="prob-body"><!-- JS fills this --></div>
+      </div>
+    </div>
+
+    <!-- Code panel -->
+    <div class="code-panel">
+      <div class="code-toolbar">
+        <span class="lang-tag">Python 3</span>
+        <button class="btn-run" id="btn-run" onclick="runCode()">▶ Run</button>
+        <button class="btn-submit" id="btn-submit" onclick="submitCode()">Submit →</button>
+      </div>
+      <textarea id="code-editor" spellcheck="false" placeholder="# Write your Python solution here…&#10;"></textarea>
+      <div class="io-panel">
+        <div class="io-tabbar">
+          <button class="io-tab active" onclick="ioTab('input')">Input</button>
+          <button class="io-tab" onclick="ioTab('output')">Output</button>
+          <button class="io-tab" onclick="ioTab('results')">Test Results</button>
+        </div>
+        <div class="io-content">
+          <div id="io-input">
+            <textarea id="custom-stdin" placeholder="Custom stdin for testing…"></textarea>
+          </div>
+          <div id="io-output" style="display:none;">
+            <div id="output-area">Run your code to see output here.</div>
+          </div>
+          <div id="io-results" style="display:none;">
+            <div id="results-area" style="font-size:13px; color:#6c7086; font-family:var(--font);">Submit your solution to see test results.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Leaderboard ─────────────────────────────── -->
+  <div id="leaderboard" class="page">
+    <div class="lb-header">
+      <div>
+        <h2>🏆 Leaderboard</h2>
+        <p>Top solveX coders — keep solving to climb the ranks!</p>
+      </div>
+      <button class="btn-refresh" onclick="loadLeaderboard()">↻ Refresh</button>
+    </div>
+    <div id="lb-content">
+      <div class="lb-table-wrap"><div class="lb-empty">Loading…</div></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Loading overlay -->
+<div class="overlay" id="loading-overlay">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <p id="loading-msg">Generating problem…</p>
+  </div>
+</div>
+
+<!-- Result modal -->
+<div class="overlay" id="result-overlay">
+  <div class="result-modal">
+    <div class="rm-icon" id="rm-icon">🎉</div>
+    <div class="rm-title" id="rm-title">All Tests Passed!</div>
+    <div class="rm-score" id="rm-score">+25 pts</div>
+    <div class="rm-desc" id="rm-desc">Your solution passed all test cases.</div>
+    <div class="rm-btns">
+      <button class="btn-outline" onclick="closeModal()">Keep Solving</button>
+      <button class="btn-primary" onclick="nextProblem()">Next Problem →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let currentProblem = null;
+let timerInterval  = null;
+let secondsLeft    = 0;
+let startTime      = null;
+
+/* ── Navigation ─────────────────────────────────────── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = ['home','arena','leaderboard'].indexOf(id);
+  document.querySelectorAll('.nav-link')[idx]?.classList.add('active');
+}
+
+/* ── Generate & Go ──────────────────────────────────── */
+async function generateAndSolve(difficulty) {
+  showLoading('Generating your ' + difficulty + ' problem with AI…');
+  try {
+    const res = await fetch(`${API}/generate-problem`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ difficulty })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    currentProblem = await res.json();
+    renderProblem(currentProblem);
+    showPage('arena');
+    startTimer(currentProblem.time_limit);
+    resetEditor();
+  } catch(e) {
+    alert('Failed to generate problem: ' + e.message + '\n\nEnsure the backend is running on port 8000 and GEMINI_API_KEY is set.');
+  } finally {
+    hideLoading();
+  }
+}
+
+/* ── Render Problem ─────────────────────────────────── */
+function renderProblem(p) {
+  document.getElementById('arena-empty').style.display = 'none';
+  const pc = document.getElementById('prob-content');
+  pc.style.display = 'flex';
+
+  const pill = document.getElementById('prob-diff-pill');
+  pill.textContent = cap(p.difficulty);
+  pill.className = 'diff-pill ' + p.difficulty;
+  document.getElementById('prob-title').textContent = p.title;
+
+  let h = `<h4>Problem</h4><p>${esc(p.description)}</p>`;
+  if (p.input_format)  h += `<h4>Input Format</h4><p>${esc(p.input_format)}</p>`;
+  if (p.output_format) h += `<h4>Output Format</h4><p>${esc(p.output_format)}</p>`;
+
+  if (p.examples?.length) {
+    h += '<h4>Examples</h4>';
+    p.examples.forEach(ex => {
+      h += `<div class="example-box">
+        <div class="ex-label">Input</div><div class="ex-val">${esc(ex.input)}</div>
+        <div class="ex-label" style="margin-top:8px">Output</div><div class="ex-val">${esc(ex.output)}</div>
+        ${ex.explanation ? `<div class="ex-explain">💡 ${esc(ex.explanation)}</div>` : ''}
+      </div>`;
+    });
+  }
+
+  if (p.constraints?.length) {
+    h += '<h4>Constraints</h4><ul class="constraint-list">';
+    p.constraints.forEach(c => h += `<li>${esc(c)}</li>`);
+    h += '</ul>';
+  }
+
+  const base = {easy:10,medium:25,hard:50}[p.difficulty] || 10;
+  h += `<div class="score-chip">
+    <span class="sc-label">⭐ Base Score</span>
+    <span class="sc-val">+${base} pts <span class="sc-sub">+ time bonus</span></span>
+  </div>`;
+
+  if (p.hints?.length) {
+    h += `<button class="hint-toggle" onclick="toggleHint(this)">💡 Show Hint</button>
+          <div class="hint-box">${esc(p.hints[0])}</div>`;
+  }
+
+  document.getElementById('prob-body').innerHTML = h;
+}
+
+function toggleHint(btn) {
+  const box = btn.nextElementSibling;
+  const open = box.style.display === 'block';
+  box.style.display = open ? 'none' : 'block';
+  btn.textContent = open ? '💡 Show Hint' : '🙈 Hide Hint';
+}
+
+/* ── Timer ──────────────────────────────────────────── */
+function startTimer(limit) {
+  clearInterval(timerInterval);
+  secondsLeft = limit;
+  startTime   = Date.now();
+  tick();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick() {
+  if (secondsLeft <= 0) { clearInterval(timerInterval); return onTimeUp(); }
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2,'0');
+  const s = String(secondsLeft % 60).padStart(2,'0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+  const chip = document.getElementById('timer-chip');
+  chip.className = 'timer-chip' + (secondsLeft < 60 ? ' danger' : secondsLeft < 120 ? ' warning' : '');
+  secondsLeft--;
+}
+
+function onTimeUp() {
+  document.getElementById('btn-submit').disabled = true;
+  document.getElementById('btn-run').disabled = true;
+  ioTab('output');
+  document.getElementById('output-area').innerHTML = '<span class="out-err">⏰ Time limit exceeded — submission closed.</span>';
+}
+
+function elapsed() {
+  return startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+}
+
+/* ── Run ────────────────────────────────────────────── */
+async function runCode() {
+  const code  = document.getElementById('code-editor').value;
+  const stdin = document.getElementById('custom-stdin').value;
+  ioTab('output');
+  document.getElementById('output-area').innerHTML = '<span class="out-inf">Running…</span>';
+  try {
+    const res  = await fetch(`${API}/run`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,stdin})});
+    const data = await res.json();
+    const out  = data.stdout || '';
+    const err  = data.stderr || '';
+    let html = '';
+    if (out) html += `<span class="out-ok">${esc(out)}</span>`;
+    if (err) html += (out ? '\n' : '') + `<span class="out-err">${esc(err)}</span>`;
+    if (!out && !err) html = '<span class="out-inf">No output.</span>';
+    document.getElementById('output-area').innerHTML = html;
+  } catch(e) {
+    document.getElementById('output-area').innerHTML = `<span class="out-err">Error: ${esc(e.message)}</span>`;
+  }
+}
+
+/* ── Submit ─────────────────────────────────────────── */
+async function submitCode() {
+  if (!currentProblem) return alert('No problem loaded!');
+  const code = document.getElementById('code-editor').value.trim();
+  if (!code)  return alert('Please write some code first!');
+  const username = document.getElementById('username-input').value.trim() || 'Student';
+  clearInterval(timerInterval);
+  showLoading('Running test cases…');
+  try {
+    const res  = await fetch(`${API}/submit`, {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ problem_id: currentProblem.id, code, username, time_taken: elapsed() })
+    });
+    const data = await res.json();
+    hideLoading();
+    renderTestResults(data);
+    data.all_passed ? showSuccessModal(data.score_earned, data.total) : showFailModal(data.passed, data.total);
+  } catch(e) {
+    hideLoading();
+    alert('Submit error: ' + e.message);
+  }
+}
+
+function renderTestResults(data) {
+  ioTab('results');
+  let h = `<div style="padding:6px 0 10px; font-family:var(--font);">
+    ${data.all_passed
+      ? `<span style="color:#a6e3a1;font-weight:700;font-size:14px;">✅ All ${data.total} tests passed!</span>`
+      : `<span style="color:#f9e2af;font-weight:700;font-size:14px;">⚠️ ${data.passed}/${data.total} tests passed</span>`
+    }
+  </div>`;
+  data.results.forEach(r => {
+    h += `<div class="tc-row">
+      <span style="font-size:15px">${r.passed ? '✅' : '❌'}</span>
+      <span class="tc-label">Test ${r.test_case}</span>
+      ${!r.passed && r.expected ? `<span class="tc-expected">exp: ${esc(r.expected)}</span>` : ''}
+      ${r.error ? `<span class="tc-expected" style="color:#f38ba8">${esc(r.error.slice(0,60))}</span>` : ''}
+    </div>`;
+  });
+  document.getElementById('results-area').innerHTML = h;
+}
+
+/* ── Modals ─────────────────────────────────────────── */
+function showSuccessModal(score, total) {
+  document.getElementById('rm-icon').textContent  = '🎉';
+  document.getElementById('rm-title').textContent = 'All Tests Passed!';
+  document.getElementById('rm-score').style.display = '';
+  document.getElementById('rm-score').textContent = `+${score} pts`;
+  document.getElementById('rm-desc').textContent  = `You solved all ${total} test cases. Your score has been updated on the leaderboard.`;
+  document.getElementById('result-overlay').classList.add('show');
+}
+
+function showFailModal(passed, total) {
+  document.getElementById('rm-icon').textContent  = '💪';
+  document.getElementById('rm-title').textContent = 'Keep Going!';
+  document.getElementById('rm-score').style.display = 'none';
+  document.getElementById('rm-desc').textContent  = `You passed ${passed} of ${total} test cases. Check the failing cases and try again.`;
+  document.getElementById('result-overlay').classList.add('show');
+}
+
+function closeModal() { document.getElementById('result-overlay').classList.remove('show'); }
+function nextProblem() { closeModal(); showPage('home'); }
+
+/* ── Leaderboard ────────────────────────────────────── */
+async function loadLeaderboard() {
+  const me = document.getElementById('username-input').value.trim();
+  document.getElementById('lb-content').innerHTML = '<div class="lb-table-wrap"><div class="lb-empty">Loading…</div></div>';
+  try {
+    const data = await (await fetch(`${API}/leaderboard`)).json();
+    if (!data.length) {
+      document.getElementById('lb-content').innerHTML = '<div class="lb-table-wrap"><div class="lb-empty">No entries yet — solve some problems to appear here! 🚀</div></div>';
+      return;
+    }
+    let h = `<div class="lb-table-wrap"><table class="lb-table"><thead><tr>
+      <th>Rank</th><th>Student</th><th>Score</th><th>Solved</th>
+    </tr></thead><tbody>`;
+    data.forEach(e => {
+      const cls   = e.rank <= 3 ? `rank-${e.rank}` : 'rank-other';
+      const medal = ['🥇','🥈','🥉'][e.rank-1] || e.rank;
+      h += `<tr ${e.username===me?'class="lb-me"':''}>
+        <td><span class="rank-badge ${cls}">${medal}</span></td>
+        <td class="lb-username">${esc(e.username)}</td>
+        <td class="lb-score">${e.score}</td>
+        <td class="lb-solved">${e.problems_solved}</td>
+      </tr>`;
+    });
+    h += '</tbody></table></div>';
+    document.getElementById('lb-content').innerHTML = h;
+  } catch(e) {
+    document.getElementById('lb-content').innerHTML = `<div class="lb-table-wrap"><div class="lb-empty" style="color:var(--red)">Cannot reach backend — is it running?</div></div>`;
+  }
+}
+
+/* ── IO Tabs ────────────────────────────────────────── */
+function ioTab(name) {
+  ['input','output','results'].forEach((t,i) => {
+    document.getElementById('io-'+t).style.display = t===name ? 'block' : 'none';
+    document.querySelectorAll('.io-tab')[i].classList.toggle('active', t===name);
+  });
+}
+
+/* ── Helpers ────────────────────────────────────────── */
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function showLoading(msg) { document.getElementById('loading-msg').textContent = msg; document.getElementById('loading-overlay').classList.add('show'); }
+function hideLoading()    { document.getElementById('loading-overlay').classList.remove('show'); }
+function resetEditor()    {
+  document.getElementById('code-editor').value = '# Write your Python solution here\n\n';
+  document.getElementById('output-area').textContent = 'Run your code to see output here.';
+  document.getElementById('results-area').textContent = 'Submit your solution to see test results.';
+  document.getElementById('custom-stdin').value = '';
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('btn-run').disabled = false;
+  ioTab('input');
+}
+
+/* Tab key in editor */
+document.getElementById('code-editor').addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  e.preventDefault();
+  const s = e.target.selectionStart;
+  e.target.value = e.target.value.slice(0,s) + '    ' + e.target.value.slice(e.target.selectionEnd);
+  e.target.selectionStart = e.target.selectionEnd = s + 4;
+});
+</script>
+</body>
+</html>
